@@ -235,7 +235,7 @@ const stars = n => {
   n = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
   return "★".repeat(n) + "☆".repeat(5 - n) + ` ${n}/5`;
 };
-function add(tag, text, cls) {
+function addLine(tag, text, cls) {
   const el = document.createElement(tag);
   el.textContent = text;
   if (cls) el.className = cls;
@@ -251,12 +251,12 @@ go.onclick = async () => {
     if (!res.ok) throw new Error();
     const r = await res.json();
     result.textContent = "";
-    add("div", stars(r.overall), "big");
+    addLine("div", stars(r.overall), "big");
     for (const k of ["composition","lighting","color","sharpness"]) {
-      add("div", `${k[0].toUpperCase() + k.slice(1)}: ${stars(r[k])}`);
+      addLine("div", `${k[0].toUpperCase() + k.slice(1)}: ${stars(r[k])}`);
     }
-    add("h3", "How to improve");
-    r.tips.forEach(t => add("p", "• " + t));
+    addLine("h3", "How to improve");
+    r.tips.forEach(t => addLine("p", "• " + t));
   } catch {
     result.textContent = "The review didn't work. Please try again in a minute.";
   }
