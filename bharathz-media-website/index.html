@@ -104,6 +104,37 @@ footer{background:#111}
 @keyframes rise{from{clip-path:inset(62% 0 25% 0);transform:translateY(60px);opacity:0}to{clip-path:inset(62% 0 25% 0);transform:none;opacity:1}}
 @keyframes spread{from{clip-path:inset(75% 0 17% 0);opacity:0;transform:scaleX(.6)}to{clip-path:inset(75% 0 17% 0);opacity:1;transform:none}}
 #add{display:grid;gap:.7rem;max-width:420px;margin:1.5rem auto 0}#add input{font:inherit;padding:.7rem;border:1px solid #999;background:#fff;width:100%}
+#contact{margin-top:2.5rem;scroll-margin-top:11rem}
+.contacts{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin:1rem 0}
+.contacts .btn{color:#FAF9F5}
+/* whole photos, no cropped words */
+.slide{min-height:80svh;justify-content:center;align-items:center;text-align:center;padding:2rem 1rem;color:#111}
+.slide::after{display:none}
+.slide img{position:static;width:auto;height:auto;max-width:100%;max-height:70svh;object-fit:contain;transform:scale(.94);transition:transform 1.2s;border-radius:12px;box-shadow:0 20px 45px #0003}
+.slide.in img{transform:none}
+.slide h2{color:#111;font-size:clamp(1.5rem,7vw,4rem);letter-spacing:.06em;max-width:100%;overflow-wrap:anywhere}
+.slide p{color:#535353;overflow-wrap:anywhere}
+/* upload card */
+#add{max-width:440px;background:#fff;padding:1.25rem;border-radius:24px;box-shadow:0 20px 50px #0000001a;gap:.8rem;text-align:center}
+#add input,#add textarea{font:inherit;width:100%;padding:.85rem 1rem;border:1px solid #ddd9d0;border-radius:12px;background:#FAF9F5;color:#111;resize:vertical}
+#add .zone{position:relative;display:grid;place-items:center;min-height:190px;border:2px dashed #111;border-radius:16px;background:#FAF9F5;cursor:pointer;overflow:hidden}
+#add .zone input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+#zonetext b{display:block;font-size:2.5rem;font-weight:300;line-height:1.2}
+#thumb{max-width:100%;max-height:300px;pointer-events:none}
+#add button{padding:.9rem}
+/* one-line menu on phones */
+@media (max-width:700px){
+nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:1.1rem;white-space:nowrap}
+nav .brand{flex-basis:auto}
+nav .brand{font-size:0}
+#contact,section.block{scroll-margin-top:4rem}
+}
+#box{margin:auto;width:min(92vw,560px);max-height:85svh;border:0;border-radius:24px;padding:1.25rem;text-align:center;background:#FAF9F5;color:#111}
+#box::backdrop{background:#000a}
+#boxpass{font:inherit;width:100%;padding:.8rem 1rem;border:1px solid #ddd9d0;border-radius:12px;margin:.8rem 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.8rem;margin-bottom:1rem}
+#grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+#grid button{padding:.4rem 1rem;background:#b3261e;color:#fff;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -115,7 +146,7 @@ footer{background:#111}
 
 <nav>
   <a class="brand" href="#top"><img src="logo.webp" alt="">Bharathz Media</a><a href="#photos">Photos</a><a href="#upload">Upload</a><a href="#edit">Before / After</a><a href="#reels">Reels</a>
-  <a href="#review">AI Review</a><a href="#about">About</a>
+  <a href="#review">AI Review</a><a href="#about">About</a><a href="#contact">Contact</a>
 </nav>
 
 <header class="hero" id="top"><img class="mark" src="logo.webp" alt="Bharathz Media logo"><h1>BHARATHZ MEDIA</h1><p>Photo &middot; Video &middot; Edits</p><a class="btn" href="#photos">See my work</a></header>
@@ -127,13 +158,25 @@ footer{background:#111}
   <h2>Add a Photo</h2>
   <p>Only for Bharathz Media. Enter your password to add a photo to the gallery.</p>
   <form id="add">
-    <input type="file" id="pic" accept="image/*" required>
-    <input id="ptitle" maxlength="30" placeholder="Heading, e.g. Sunset" required>
-    <input id="ptext" maxlength="150" placeholder="A line about the photo">
-    <input type="password" id="pass" placeholder="Password" required>
-    <button id="send">Upload</button>
+    <label class="zone">
+      <input type="file" id="pic" accept="image/*" required>
+      <img id="thumb" alt="Chosen photo" hidden>
+      <span id="zonetext"><b>+</b>Tap to choose a photo</span>
+    </label>
+    <input id="ptitle" maxlength="30" placeholder="Heading, e.g. Sunset" aria-label="Heading" required>
+    <textarea id="ptext" maxlength="150" rows="3" placeholder="A line about the photo" aria-label="Description"></textarea>
+    <input type="password" id="pass" placeholder="Password" aria-label="Password" required>
+    <button id="send">Upload photo</button>
     <p id="status" aria-live="polite"></p>
   </form>
+  <p><button type="button" id="manage">Manage photos</button></p>
+  <dialog id="box" aria-label="Manage photos">
+    <h3>Your photos</h3>
+    <p id="boxnote"></p>
+    <input type="password" id="boxpass" placeholder="Password" aria-label="Password">
+    <div id="grid"></div>
+    <button type="button" id="shut">Close</button>
+  </dialog>
 </section>
 
 <section class="block fade" id="edit">
@@ -170,7 +213,14 @@ footer{background:#111}
 <section class="block fade" id="about">
   <h2>About</h2>
   <p>I'm part of a media club. I shoot photos and videos, and I edit them.</p>
-  <p><a class="btn" href="mailto:youremail@example.com">Contact me</a></p>
+  <h3 id="contact">Contact me</h3>
+  <p>Bharath &middot; Singapore</p>
+  <p class="contacts">
+    <a class="btn" href="mailto:bharathzmedia@gmail.com">Email</a>
+    <a class="btn" href="https://www.instagram.com/bharathz_media/" target="_blank" rel="noopener">Instagram</a>
+    <a class="btn" href="https://wa.me/6589561210" target="_blank" rel="noopener">WhatsApp</a>
+  </p>
+  <p><small>bharathzmedia@gmail.com<br>@bharathz_media<br>+65 8956 1210</small></p>
 </section>
 
 <footer>&copy; Bharathz Media</footer>
@@ -267,6 +317,7 @@ go.onclick = async () => {
 function showUpload(p) {
   const el = document.createElement("article");
   el.className = "slide fade";
+  el.dataset.url = p.url;
   const img = new Image(); img.src = p.url; img.alt = p.title;
   const h = document.createElement("h2"); h.textContent = p.title;
   const t = document.createElement("p"); t.textContent = p.text;
@@ -275,6 +326,19 @@ function showUpload(p) {
   seen.observe(el);
 }
 fetch("/api/photos").then(r => r.ok ? r.json() : []).then(list => list.forEach(showUpload)).catch(() => {});
+
+const resetZone = () => { thumb.hidden = true; zonetext.hidden = false; };
+pic.onchange = () => {
+  if (!pic.files[0]) return resetZone();
+  thumb.src = URL.createObjectURL(pic.files[0]);
+  thumb.hidden = false;
+  zonetext.hidden = true;
+};
+add.onreset = resetZone;
+// Fit the before/after box to the photo's shape
+const fit = () => { if (after.naturalWidth) after.parentElement.style.aspectRatio = after.naturalWidth + " / " + after.naturalHeight; };
+after.onload = fit;
+fit();
 
 add.onsubmit = async e => {
   e.preventDefault();
@@ -292,6 +356,7 @@ add.onsubmit = async e => {
       image: c.toDataURL("image/jpeg", .85).split(",")[1]
     })});
     if (res.status === 401) throw new Error("Wrong password.");
+    if (res.status === 409) { openBox("The gallery is full. Delete a photo, then tap Upload again."); throw new Error("Gallery is full."); }
     if (!res.ok) throw new Error("Upload failed. It only works once the site is online and set up.");
     showUpload(await res.json());
     add.reset();
@@ -301,6 +366,46 @@ add.onsubmit = async e => {
   }
   send.disabled = false;
 };
+
+// Photo manager pop-up
+async function openBox(note) {
+  boxnote.textContent = "Loading...";
+  grid.textContent = "";
+  boxpass.value = pass.value;
+  if (!box.open) box.showModal();
+  try {
+    const res = await fetch("/api/photos", {cache: "no-store"});
+    if (!res.ok) throw new Error();
+    const list = await res.json();
+    boxnote.textContent = note || (list.length ? list.length + " of 12 spaces used." : "No uploaded photos yet.");
+    list.forEach(p => {
+      const item = document.createElement("div");
+      const img = new Image(); img.src = p.url; img.alt = p.title;
+      const name = document.createElement("p"); name.textContent = p.title;
+      const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Delete";
+      btn.onclick = () => remove(p, item);
+      item.append(img, name, btn);
+      grid.append(item);
+    });
+  } catch {
+    boxnote.textContent = "Couldn't load your photos.";
+  }
+}
+async function remove(p, item) {
+  if (!boxpass.value) { boxnote.textContent = "Type your password first."; return; }
+  if (!confirm(`Delete "${p.title}"? This can't be undone.`)) return;
+  const res = await fetch("/api/photos", {method: "DELETE", body: JSON.stringify({password: boxpass.value, url: p.url})}).catch(() => null);
+  if (!res || !res.ok) {
+    boxnote.textContent = res && res.status === 401 ? "Wrong password." : "Couldn't delete. Try again.";
+    return;
+  }
+  item.remove();
+  [...main.children].find(el => el.dataset.url === p.url)?.remove();
+  boxnote.textContent = "Deleted.";
+  status_.textContent = "";
+}
+manage.onclick = () => openBox();
+shut.onclick = () => box.close();
 </script>
 </body>
 </html>
