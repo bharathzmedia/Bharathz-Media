@@ -606,5 +606,31 @@ shut.onclick = () => box.close();
 <script>
   document.body.appendChild(document.getElementById("reel-logout"));
 </script>
+  <style>
+  #pass-wrap { position: relative; display: grid; }
+  #gate #gate-pass { padding-right: 52px; }
+  #gate #pass-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    background: none; border: 0; padding: 8px; color: #111; }
+</style>
+<script>
+  (function () {
+    const pass = document.getElementById("gate-pass");
+    const wrap = document.createElement("div");
+    const eye = document.createElement("button");
+    wrap.id = "pass-wrap";
+    eye.id = "pass-eye";
+    eye.type = "button";
+    eye.textContent = "👁";
+    eye.setAttribute("aria-label", "Show password");
+    pass.before(wrap);
+    wrap.append(pass, eye);
+    eye.onclick = () => {
+      const show = pass.type === "password";
+      pass.type = show ? "text" : "password";
+      eye.textContent = show ? "🙈" : "👁";
+      eye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    };
+  })();
+</script>
 </body>
 </html>
