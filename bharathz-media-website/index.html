@@ -542,5 +542,64 @@ async function remove(p, item) {
 manage.onclick = () => openBox();
 shut.onclick = () => box.close();
 </script>
+  <!-- ===== SITE LOGIN: paste all of this just above </body> ===== -->
+<div id="gate">
+  <form id="gate-form">
+    <h2>Bharathz Media</h2>
+    <p>Log in to see the website.</p>
+    <button type="button" id="gate-google">Continue with Google</button>
+    <p>Owner login</p>
+    <input type="email" id="gate-email" placeholder="Email" aria-label="Email" autocomplete="username" required>
+    <input type="password" id="gate-pass" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+    <button type="submit">Log in</button>
+    <p id="gate-msg" role="alert"></p>
+  </form>
+</div>
+
+<style>
+  #gate { position: fixed; inset: 0; z-index: 1000; overflow: auto; display: flex;
+    padding: 24px; background: #FAF9F5; color: #111; text-align: center; }
+  #gate[hidden] { display: none; }
+  #gate-form { margin: auto; width: min(320px, 100%); display: grid; gap: 12px; }
+  #gate input, #gate button { padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #111; }
+  #gate button { background: #111; color: #fff; cursor: pointer; }
+  body:not(.owner) #reel-add { display: none; }
+</style>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  // Reuses the URL and key already in your Reels section
+  const code = document.documentElement.innerHTML;
+  const url = code.match(/SUPABASE_URL\s*=\s*"([^"]+)"/)[1];
+  const key = code.match(/SUPABASE_KEY\s*=\s*"([^"]+)"/)[1];
+  const db = window.supabase.createClient(url, key);
+
+  db.auth.onAuthStateChange((_event, session) => {
+    $("gate").hidden = !!session;
+    document.body.classList.toggle("owner", session?.user.email === "bharathzmedia@gmail.com");
+  });
+
+  $("gate-google").onclick = async () => {
+    const { error } = await db.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: location.origin }
+    });
+    if (error) $("gate-msg").textContent = error.message;
+  };
+
+  $("gate-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await db.auth.signInWithPassword({
+      email: $("gate-email").value,
+      password: $("gate-pass").value
+    });
+    $("gate-msg").textContent = error ? error.message : "";
+    $("gate-pass").value = "";
+  };
+})();
+</script>
+<!-- ===== END OF SITE LOGIN ===== -->
+
 </body>
 </html>
