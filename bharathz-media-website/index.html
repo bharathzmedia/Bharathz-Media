@@ -190,14 +190,149 @@ nav .brand{font-size:0}
   <p>Drag to compare. Left is the original, right is my edit.</p>
 </section>
 
+<!-- ===== REELS SECTION: replace your old Reels section with all of this ===== -->
 <section class="block fade" id="reels">
-  <h2>Reels</h2>
-  <div class="reels">
+  <div class="reels-head">
+    <h2>Reels</h2>
+    <button type="button" id="reel-add" aria-label="Add a reel">+</button>
+    <button type="button" id="reel-logout" hidden>Log out</button>
+  </div>
+
+  <p id="reel-status" role="status"></p>
+
+  <div id="reel-row">
     <video src="reel1.mp4" controls playsinline preload="metadata"></video>
     <video src="reel2.mp4" controls playsinline preload="metadata"></video>
     <video src="reel3.mp4" controls playsinline preload="metadata"></video>
   </div>
+
+  <input type="file" id="reel-file" accept="video/mp4,video/webm" hidden>
+
+  <dialog id="reel-login">
+    <form id="reel-form">
+      <h3>Log in to add reels</h3>
+      <label>Email <input type="email" id="reel-email" autocomplete="username" required></label>
+      <label>Password <input type="password" id="reel-pass" autocomplete="current-password" required></label>
+      <p id="reel-error" role="alert"></p>
+      <button type="submit">Log in</button>
+      <button type="button" id="reel-cancel">Cancel</button>
+      <hr>
+      <button type="button" id="reel-google">Sign in with Google</button>
+    </form>
+  </dialog>
 </section>
+
+<style>
+  #reels .reels-head { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  #reel-add { width: 44px; height: 44px; border-radius: 50%; border: 2px solid currentColor;
+    background: transparent; color: inherit; font-size: 26px; line-height: 1; cursor: pointer; }
+  #reel-logout { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; }
+  #reel-status { text-align: center; min-height: 1.2em; }
+
+  /* The sideways scrolling */
+  #reel-row { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
+  #reel-row video { flex: 0 0 auto; width: min(240px, 70vw); aspect-ratio: 9 / 16;
+    object-fit: cover; border-radius: 12px; background: #000; scroll-snap-align: start; }
+
+  #reel-login { border: 0; border-radius: 12px; padding: 24px; width: min(320px, 90vw);
+    background: #fff; color: #111; }
+  #reel-login::backdrop { background: rgba(0,0,0,.7); }
+  #reel-login label { display: block; margin-bottom: 12px; }
+  #reel-login hr { margin: 16px 0; }
+  #reel-login input { display: block; width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; }
+  #reel-login button { padding: 10px 16px; cursor: pointer; }
+  #reel-error { color: #b00020; min-height: 1.2em; }
+  #reel-row { width: 100%; max-width: 1100px; min-width: 0; margin: 0 auto; }
+#reel-login { margin: auto; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  // >>> PASTE YOUR TWO VALUES HERE <<<
+  const SUPABASE_URL =  https://dygmxtzpklvsqbrseugq.supabase.co;
+  const SUPABASE_KEY = sb_publishable_dL68GFt-y-7mXgxzUWIbTg_oHaJnQ_9;   // never the secret key
+
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const bucket = db.storage.from("reels");
+  const $ = (id) => document.getElementById(id);
+  let loggedIn = false;
+
+  function addVideo(name) {
+    const v = document.createElement("video");
+    v.src = bucket.getPublicUrl(name).data.publicUrl;
+    v.controls = true;
+    v.playsInline = true;
+    v.preload = "metadata";
+    $("reel-row").prepend(v);
+  }
+
+  async function loadReels() {
+    const { data, error } = await bucket.list("", { limit: 100, sortBy: { column: "name", order: "asc" } });
+    if (error) { $("reel-status").textContent = "Could not load new reels."; return; }
+    data.filter((f) => /\.(mp4|webm)$/i.test(f.name)).forEach((f) => addVideo(f.name));
+  }
+
+  db.auth.onAuthStateChange((_event, session) => {
+    loggedIn = !!session;
+    $("reel-logout").hidden = !loggedIn;
+  });
+
+  $("reel-add").onclick = () => loggedIn ? $("reel-file").click() : $("reel-login").showModal();
+  $("reel-cancel").onclick = () => $("reel-login").close();
+  $("reel-logout").onclick = () => db.auth.signOut();
+
+  $("reel-form").onsubmit = async (e) => {
+    e.preventDefault();
+    $("reel-error").textContent = "";
+    const { error } = await db.auth.signInWithPassword({
+      email: $("reel-email").value,
+      password: $("reel-pass").value
+    });
+    if (error) { $("reel-error").textContent = error.message; return; }
+    $("reel-pass").value = "";
+    $("reel-login").close();
+    $("reel-status").textContent = "Logged in. Tap + again to choose a video.";
+  };
+
+  const oauth = async (provider, options = {}) => {
+    const { error } = await db.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: location.origin, ...options }
+    });
+    if (error) $("reel-error").textContent = error.message;
+  };
+  $("reel-google").onclick = () => oauth("google");
+
+  // Shows why a Google sign-in failed
+  const back = new URLSearchParams(location.hash.slice(1) || location.search);
+  if (back.get("error_description")) {
+    $("reel-status").textContent = "Sign-in failed: " + back.get("error_description");
+  }
+
+  $("reel-file").onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 50 * 1024 * 1024) {
+      $("reel-status").textContent = "That video is over 50 MB. Export a smaller one.";
+      return;
+    }
+    const ext = file.type === "video/webm" ? "webm" : "mp4";
+    const name = Date.now() + "." + ext;
+    $("reel-status").textContent = "Uploading…";
+    const { error } = await bucket.upload(name, file, { contentType: file.type });
+    if (error) { $("reel-status").textContent = "Upload failed: " + error.message; return; }
+    addVideo(name);
+    $("reel-row").scrollTo({ left: 0, behavior: "smooth" });
+    $("reel-status").textContent = "Reel added.";
+  };
+
+  loadReels();
+})();
+</script>
+<!-- ===== END OF REELS SECTION ===== -->
+
 
 <section class="block fade" id="review">
   <h2>AI Photo Review</h2>
